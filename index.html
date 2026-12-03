@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0d16">
+  <title>Prism's Pomo Timer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@700&display=swap">
+  <link rel="stylesheet" href="sundor.css">
+</head>
+
+<body>
+
+  <!-- Background layers (crossfade between the two) -->
+  <div id="bgA"></div>
+  <div id="bgB"></div>
+
+
+  <header>
+    <div class="title">Prism's Pomo Timer</div>
+
+    <nav>
+      <button data-tab="focus" class="active">Focus</button>
+      <button data-tab="stats">Statistics</button>
+      <button data-tab="plan">Planning</button>
+    </nav>
+
+    <button class="btn" id="fsBtn">⛶ Fullscreen</button>
+  </header>
+
+
+  <!-- ================= FOCUS ================= -->
+  <section id="focus" class="tab active">
+
+    <div class="stage">
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="56"/>
+          <circle class="prog" id="prog" cx="60" cy="60" r="56"/>
+        </svg>
+
+        <div class="inner">
+          <div id="mode">Focus</div>
+          <div id="time">25:00</div>
+        </div>
+      </div>
+
+      <div class="dots" id="dots"></div>
+
+      <select id="tagPick" title="Tag this session"></select>
+
+      <div class="row">
+        <button class="btn primary big" id="start">Start</button>
+        <button class="btn" id="reset">Reset</button>
+        <button class="btn" id="skip">Skip</button>
+      </div>
+    </div>
+
+
+    <div class="side">
+
+      <div class="card">
+        <div class="head">
+          <div class="ico">⏲</div>
+          <h3>Timer</h3>
+        </div>
+
+        <div class="body">
+          <div class="settings">
+            <label>Focus (min)
+              <input type="number" id="minFocus" min="1" max="180">
+            </label>
+
+            <label>Short break
+              <input type="number" id="minShort" min="1" max="60">
+            </label>
+
+            <label>Long break
+              <input type="number" id="minLong" min="1" max="90">
+            </label>
+
+            <label>Timer colour
+              <input type="color" id="color">
+            </label>
+
+            <label class="wide">
+              <input type="checkbox" id="chime"> Play a sound when a session ends
+            </label>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <div class="head">
+          <div class="ico">▣</div>
+          <h3>Backgrounds</h3>
+        </div>
+
+        <div class="body">
+          <div class="tabs" id="bgTabs">
+            <button data-pane="images" class="active">Images</button>
+            <button data-pane="gradients">Gradients</button>
+          </div>
+
+          <div id="imgPane">
+            <div class="grid" id="imgGrid"></div>
+
+            <label class="btn upload">+ Add image
+              <input type="file" id="bgUpload" accept="image/*" hidden>
+            </label>
+          </div>
+
+          <div id="gradPane" hidden>
+            <div class="grid" id="gradGrid"></div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <div class="head">
+          <div class="ico">♫</div>
+          <h3>Music</h3>
+        </div>
+
+        <div class="body">
+          <div class="songs" id="songs"></div>
+
+          <div class="row top-gap">
+            <button class="btn primary" id="play">Play</button>
+            <input type="range" id="vol" min="0" max="1" step="0.05">
+          </div>
+
+          <label class="btn upload">+ Add audio
+            <input type="file" id="audioUpload" accept="audio/*" multiple hidden>
+          </label>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= STATS ================= -->
+  <section id="stats" class="tab">
+    <div class="narrow">
+
+      <div class="panel stats">
+        <div class="stat"><b id="today">0</b>Focus min today</div>
+        <div class="stat"><b id="total">0</b>Total focus min</div>
+        <div class="stat"><b id="sessions">0</b>Sessions done</div>
+      </div>
+
+      <div class="panel">
+        <h3>Last 7 days (minutes)</h3>
+        <div class="bars" id="bars"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Focus by tag</h3>
+        <div id="tagStats"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Daily study goal</h3>
+
+        <select id="goal">
+          <option value="0">No goal</option>
+          <option value="1">1 hour</option>
+          <option value="2">2 hours</option>
+          <option value="3">3 hours</option>
+          <option value="4">4 hours</option>
+        </select>
+
+        <p id="goalText"></p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= PLANNING ================= -->
+  <section id="plan" class="tab">
+    <div class="plan-wrap">
+
+      <div>
+        <div class="panel">
+          <div class="cal-head">
+            <button class="btn sm" id="calPrev">‹</button>
+            <b id="calTitle"></b>
+            <button class="btn sm" id="calNext">›</button>
+          </div>
+
+          <div class="cal-grid" id="calGrid"></div>
+
+          <div class="row top-gap">
+            <button class="btn sm" id="calToday">Today</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Tags</h3>
+
+          <div class="row">
+            <input type="text" id="tagName" placeholder="e.g. Physics">
+            <input type="color" id="tagColor" value="#ff6b6b">
+            <button class="btn primary sm" id="tagAdd">Add tag</button>
+          </div>
+
+          <div class="chips" id="tagChips"></div>
+        </div>
+      </div>
+
+
+      <div>
+        <div class="panel">
+          <h3>Plan a focus session</h3>
+
+          <div class="row">
+            <input type="text" id="planTitle" placeholder="What will you study?">
+            <select id="planTag"></select>
+            <input type="datetime-local" id="planWhen">
+            <button class="btn primary" id="planAdd">Add</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="cal-head">
+            <h3 id="planHead">Upcoming</h3>
+            <button class="btn sm" id="planAll" hidden>Show all</button>
+          </div>
+
+          <ul id="planList"></ul>
+        </div>
+
+        <div class="panel">
+          <label>
+            <input type="checkbox" id="notifOn"> Enable notifications (only while this tab is open)
+          </label>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <div class="hint">Space: start/pause · M: music · F: fullscreen · Esc: exit fullscreen</div>
+
+  <script src="matha.js"></script>
+</body>
+
+</html>
